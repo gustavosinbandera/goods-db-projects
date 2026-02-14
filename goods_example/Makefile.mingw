@@ -1,0 +1,50 @@
+# Makefile for Clinical Records app (GOODS) - Windows MinGW
+# Set GOODS_HOME to your GOODS installation (e.g. C:\cursor\goods)
+
+GOODS_HOME ?= C:/cursor/goods
+CXX        ?= g++
+CXXFLAGS   := -std=c++17 -Wall -Wextra -O2 -fpermissive
+INCLUDES   := -I$(GOODS_HOME)/inc -I.
+LIBS       := -L$(GOODS_HOME)/lib -lclient -lwsock32
+
+SRCS   := entities/clinical_entry.cpp entities/clinical_record.cpp entities/user.cpp \
+          database/app_database.cpp app/main.cpp
+OBJS   := build/clinical_entry.o build/clinical_record.o build/user.o \
+          build/app_database.o build/main.o
+TARGET := clinical_records.exe
+
+.PHONY: all clean run server
+
+all: build_dir $(TARGET)
+
+build_dir:
+	@if not exist build mkdir build
+
+$(TARGET): $(OBJS)
+	$(CXX) $(CXXFLAGS) -o $@ $^ $(LIBS)
+
+build/clinical_entry.o: entities/clinical_entry.cpp entities/clinical_entry.hpp
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c -o $@ $<
+
+build/clinical_record.o: entities/clinical_record.cpp entities/clinical_record.hpp entities/clinical_entry.hpp
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c -o $@ entities/clinical_record.cpp
+
+build/user.o: entities/user.cpp entities/user.hpp entities/clinical_record.hpp
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c -o $@ entities/user.cpp
+
+build/app_database.o: database/app_database.cpp database/app_database.hpp
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c -o $@ database/app_database.cpp
+
+build/main.o: app/main.cpp
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c -o $@ app/main.cpp
+
+clean:
+	-del /q build\*.o $(TARGET) 2>nul
+
+# Start GOODS server (run in separate terminal)
+server:
+	$(GOODS_HOME)/bin/goodsrv.exe config/database.cfg
+
+# Run app (server must be running)
+run: $(TARGET)
+	./$(TARGET)

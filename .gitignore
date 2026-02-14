@@ -1,0 +1,42 @@
+# GOODS library (download separately from garret.ru)
+goods/
+
+# Archivos comprimidos (descargar GOODS aparte si hace falta)
+*.zip
+*.tar.gz
+*.rar
+
+# Binarios y objetos de compilacion
+*.o
+*.obj
+*.exe
+*.dll
+*.a
+*.lib
+*.so
+*.dylib
+
+# Base de datos GOODS (generados en runtime)
+*.odb
+*.map
+*.idx
+*.log
+*.his
+
+# IDE / Editores
+.vscode/
+.idea/
+*.suo
+*.user
+*.sln.docstates
+
+# Sistema operativo
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Build / output
+build/
+Debug/
+Release/
+out/
